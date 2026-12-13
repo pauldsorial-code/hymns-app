@@ -1,0 +1,2805 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Coptic Hymns — Learn, Record &amp; Lock It In</title>
+  <style>
+    :root {
+      --burgundy: #7C1D26;
+      --burgundy-dark: #5B131A;
+      --gold: #C49A3D;
+      --parchment: #FAF6EE;
+      --card: #FFFFFF;
+      --ink: #1C1917;
+      --muted: #6B5E53;
+      --border: #E5DEC9;
+      --green: #1E7E45;
+      --red: #C02B2B;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+      background: var(--parchment);
+      color: var(--ink);
+      padding-bottom: 76px;
+    }
+    header {
+      background: var(--burgundy);
+      color: #fff;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0; font-size: 1.15rem; font-family: Georgia, serif; letter-spacing: 0.3px; }
+    header .sub { font-size: 0.78rem; opacity: 0.88; }
+    main { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(28,25,23,0.04);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .moalem-card {
+      display: flex; align-items: center; gap: 12px; cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .moalem-card:hover { transform: translateY(-1px); border-color: var(--burgundy); }
+    .avatar {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: var(--burgundy); color: #fff;
+      display: grid; place-items: center; font-weight: 700; flex-shrink: 0;
+      overflow: hidden; border: 2px solid var(--border);
+    }
+    .avatar img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .moalem-bg-card {
+      position: relative; overflow: hidden;
+    }
+    .moalem-bg-img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; opacity: 0.18; pointer-events: none; z-index: 0;
+    }
+    .moalem-bg-content {
+      position: relative; z-index: 1;
+    }
+    .row-btn {
+      width: 100%; text-align: left; background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 13px 15px; margin-bottom: 8px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.96rem; color: var(--ink);
+    }
+    .row-btn:hover { border-color: var(--burgundy); background: rgba(255, 253, 249, 0.96); }
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 14px;
+      font-weight: 600; cursor: pointer; font-size: 0.88rem;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--burgundy); color: #fff; }
+    .btn-primary:hover { background: var(--burgundy-dark); }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--ink); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .pill {
+      display: inline-block; font-size: 0.72rem; padding: 3px 8px;
+      border-radius: 999px; background: rgba(196,154,61,0.18); color: var(--ink);
+      font-weight: 600; margin-right: 6px;
+    }
+    .pill-green { background: rgba(30,126,69,0.15); color: var(--green); }
+    .pill-blue { background: rgba(37,99,235,0.12); color: #1D4ED8; }
+    .crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; font-size: 0.85rem; color: var(--muted); }
+    .crumb button { background: none; border: none; color: var(--burgundy); cursor: pointer; padding: 0; font-weight: 600; }
+    input, textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); font-family: inherit; font-size: 0.92rem;
+      background: #fff; margin-bottom: 10px;
+    }
+    .tabs {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #fff; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      z-index: 30;
+    }
+    .tab-btn {
+      border: none; background: none; padding: 10px 4px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 0.74rem; color: var(--muted); font-weight: 600;
+    }
+    .tab-btn.active { color: var(--burgundy); }
+    .segmented { display: flex; gap: 6px; margin-bottom: 12px; }
+    .segmented button {
+      flex: 1; padding: 8px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--parchment); cursor: pointer; font-weight: 600; font-size: 0.84rem;
+    }
+    .segmented button.active { background: var(--burgundy); color: #fff; border-color: var(--burgundy); }
+    .pdf-frame { width: 100%; height: 420px; border: 1px solid var(--border); border-radius: 10px; background: #F5F2EB; }
+    .feedback-box {
+      background: var(--parchment); border-left: 4px solid var(--gold);
+      padding: 12px 14px; border-radius: 8px; white-space: pre-wrap;
+      font-size: 0.88rem; line-height: 1.5; margin-top: 10px;
+    }
+    .chat-box { display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow-y: auto; padding: 8px 0; }
+    .bubble { max-width: 82%; padding: 10px 14px; border-radius: 14px; font-size: 0.9rem; line-height: 1.45; white-space: pre-wrap; }
+    .bubble.user { align-self: flex-end; background: var(--burgundy); color: #fff; }
+    .bubble.assistant { align-self: flex-start; background: #fff; border: 1px solid var(--border); }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Coptic Hymns</h1>
+      <div class="sub">Moalemeen Recordings • Hazzat PDFs • AI Coach</div>
+    </div>
+    <div id="headerUser" class="sub"></div>
+  </header>
+
+  <main>
+    <section id="tab-library"></section>
+    <section id="tab-takes" class="hidden"></section>
+    <section id="tab-chat" class="hidden"></section>
+    <section id="tab-account" class="hidden"></section>
+  </main>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="library">📚<span>Library</span></button>
+    <button class="tab-btn" data-tab="takes">🎙️<span>Saved Takes</span></button>
+    <button class="tab-btn" data-tab="account">👤<span>Account</span></button>
+  </nav>
+
+<script>
+const COLLECTIONS = [
+  { id: 'coptic-hymns', name: 'Coptic Hymns', moalemIds: ['ibrahim-ayad', 'gad-lewis', 'bola-mounir', 'zaher-endrawis'] },
+  { id: 'arabic-hymns', name: 'Arabic Hymns', moalemIds: ['boles-malak'] },
+  { id: 'english-hymns', name: 'English Hymns', moalemIds: ['michael-atalla'] }
+];
+
+const MOALEMEEN = [
+  { id: 'ibrahim-ayad', name: 'Mlm. Ibrahim Ayad', initials: 'IA', photo: 'https://static.wixstatic.com/media/a41b13_94da2b58b02c41e291c3a8678571b6a1~mv2.jpg/v1/crop/x_0,y_159,w_782,h_782/fill/w_438,h_438,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/IMG_2127_edited.jpg' },
+  { id: 'gad-lewis', name: 'Mlm. Gad Lewis', initials: 'GL', photo: 'https://static.wixstatic.com/media/a41b13_7782f1a3df724ab7a79a9cfd44bad5b2~mv2.jpg/v1/crop/x_0,y_60,w_337,h_337/fill/w_438,h_438,al_c,lg_1,q_80,enc_avif,quality_auto/IMG_1921_edited.jpg' },
+  { id: 'bola-mounir', name: 'Mlm. Bola Mounir', initials: 'BM', photo: 'https://yt3.googleusercontent.com/tshCQzkVUb38DQw-ZftOTJRAK6NQ_Di5tb-83mPEJGZrjzp3X8pqwLkR4AYnmuhpftubhnJS3w=s900-c-k-c0x00ffffff-no-rj' },
+  { id: 'zaher-endrawis', name: 'Mlm. Zaher Endrawis', initials: 'ZE', photo: 'media/moalemeen/zaher-endrawis.jpg', photoPos: '50% 25%' },
+  { id: 'boles-malak', name: 'Deacon Boles Malak', initials: 'DB', photo: 'media/moalemeen/boles-malak.jpg' },
+  { id: 'michael-atalla', name: 'Mlm. Michael Atalla', initials: 'MA', photo: 'media/moalemeen/michael-atalla.jpeg', photoPos: '50% 18%' }
+];
+
+function liturgySubs(prefix, liturgyName) {
+  return [
+    { id: prefix + '-offering', title: 'Offering of the Lamb', children: [], starters: [
+      { id: prefix + '-alleluia-fai', title: 'Alleluya Fai Pe Pi-ehoou', coptic: 'Ⲁⲗⲗⲏⲗⲟⲩⲓⲁ ⲫⲁⲓ ⲡⲉ ⲡⲓⲉ̀ϩⲟⲟⲩ', tune: 'Annual', lyrics: 'Alleluya, Alleluya, Alleluya, Alleluya. Fai pe pi-ehoou eta Epchois thamiof...', notes: 'Steady annual opening; keep breath even.' },
+      { id: prefix + '-sotis', title: 'Sotis Amen', coptic: 'Ⲥⲱⲑⲓⲥ Ⲁ̀ⲙⲏⲛ', tune: 'Annual', lyrics: 'Sotis Amen. Ke to epnevmati sou...', notes: 'Clear articulation before the procession.' }
+    ]},
+    { id: prefix + '-word', title: 'Liturgy of the Word', children: [], starters: [
+      { id: prefix + '-tenen', title: 'Tenen (Hymn of the Censer)', coptic: 'Ⲧⲁⲓϣⲟⲩⲣⲏ', tune: 'Annual', lyrics: 'Tai shouri ennoub enkatharos...', notes: 'Smooth stepwise descent on enkatharos.' },
+      { id: prefix + '-hiten', title: 'Hiten Ni-presvia', coptic: 'Ϩⲓⲧⲉⲛ ⲛⲓⲡ̀ⲣⲉⲥⲃⲓⲁ', tune: 'Annual', lyrics: 'Hiten ni-presvia ente ti-Theotokos ethouab Maria...', notes: 'Consistent refrain cadence.' },
+      { id: prefix + '-agios', title: 'Agios (Trisagion)', coptic: 'Ⲁⲅⲓⲟⲥ ⲟ̀ Ⲑⲉⲟⲥ', tune: 'Annual', lyrics: 'Agios o Theos, Agios Ischyros, Agios Athanatos...', notes: 'Gentle rise on O ek Parthenou gennetheis.' }
+    ]},
+    { id: prefix + '-believers', title: 'Liturgy of the Believers', children: [], starters: [
+      { id: prefix + '-aspazesthe', title: 'Aspazesthe (Reconciliation Response)', coptic: 'Ⲁⲥⲡⲁⲍⲉⲥⲑⲉ', tune: liturgyName, lyrics: 'Aspazesthe allelous en filemati agio...', notes: 'Solemn pace during the Kiss of Peace.' },
+      { id: prefix + '-amen', title: 'Amen Amen Amen (Ton Thanaton)', coptic: 'Ⲁ̀ⲙⲏⲛ ⲁ̀ⲙⲏⲛ ⲁ̀ⲙⲏⲛ', tune: liturgyName, lyrics: 'Amen, Amen, Amen. Ton thanaton sou Kyrie katangellomen...', notes: 'Match the priest pitch.' }
+    ]},
+    { id: prefix + '-distribution', title: 'Distribution', children: [], starters: [
+      { id: prefix + '-psalm150', title: 'Psalm 150 (Smou Epnouti)', coptic: 'Ⲥ̀ⲙⲟⲩ ⲉ̀ⲫ̀ⲛⲟⲩϯ', tune: 'Annual', lyrics: 'Alleluya. Smou Epnouti khen nefe-thouab terou...', notes: 'Bright Alleluya with cymbals.' },
+      { id: prefix + '-pioik', title: 'Pi-oik Ente Ep-onkh', coptic: 'Ⲡⲓⲱⲓⲕ ⲛ̀ⲧⲉ ⲡ̀ⲱⲛϧ', tune: 'Annual', lyrics: 'Pi-oik ente ep-onkh etaf-i epeset evol khen etfe...', notes: 'Gentle phrasing on evol khen etfe.' }
+    ]}
+  ];
+}
+
+const SECTION_TREE = [
+  { id: 'deacon-responses', title: 'Deacon Responses', children: [], starters: [
+    { id: 'deacon-prosevksasthe', title: 'Prosevksasthe (Stand for Prayer)', coptic: 'Ⲡ̀ⲣⲟⲥⲉⲩⲝⲁⲥⲑⲉ', tune: 'Annual', lyrics: 'Epi prosevchi stathete.', notes: 'Clear, resonant projection.' },
+    { id: 'deacon-pauline', title: 'Pauline Epistle Introduction', coptic: 'Ⲡⲁⲩⲗⲟⲥ ⲫ̀ⲃⲱⲕ', tune: 'Annual', lyrics: 'Pavlos evok em-Penchois Isos Pikhristos...', notes: 'Pause gently after Pikhristos.' }
+  ]},
+  { id: 'liturgy-responses', title: 'Liturgy Responses', children: [
+    { id: 'st-basil', title: 'St. Basil', children: liturgySubs('basil', 'St. Basil'), starters: [] },
+    { id: 'st-gregory', title: 'St. Gregory', children: liturgySubs('gregory', 'St. Gregory'), starters: [] },
+    { id: 'st-cyril', title: 'St. Cyril', children: liturgySubs('cyril', 'St. Cyril'), starters: [] },
+    { id: 'raising-of-incense', title: 'Raising of Incense', children: [
+      { id: 'incense-matins', title: 'Matins', children: [], starters: [
+        { id: 'matins-efnouti', title: 'Efnouti Nai Nan', coptic: 'Ⲫ̀ⲛⲟⲩϯ ⲛⲁⲓ ⲛⲁⲛ', tune: 'Annual', lyrics: 'Efnouti nai nan, ek-ethosh en-ou-nai nan...', notes: 'Smooth, unhurried refrain.' }
+      ]},
+      { id: 'incense-vespers', title: 'Vespers', children: [], starters: [
+        { id: 'vespers-shere', title: 'Shere Ne Maria', coptic: 'Ⲭⲉⲣⲉ ⲛⲉ Ⲙⲁⲣⲓⲁ', tune: 'Annual', lyrics: 'Shere ne Maria ti-echrompi ethnesos...', notes: 'Warm evening cadence.' }
+      ]}
+    ], starters: [] }
+  ], starters: [] },
+  { id: 'tasbeha', title: 'Tasbeha', children: [
+    { id: 'tasbeha-vesper', title: 'Vesper Praises', children: [], starters: [
+      { id: 'vesper-psali', title: 'Vesper Psali', coptic: 'Ⲯⲁⲗⲓ ⲛ̀ⲣⲟⲩϩⲓ', tune: 'Annual', lyrics: 'Ari-hymnin em-Epchois...', notes: 'Brisk psali rhythm.' }
+    ]},
+    { id: 'tasbeha-midnight', title: 'Midnight Praises', children: [], starters: [
+      { id: 'midnight-tenthino', title: 'Ten-thino (Arise O Children of the Light)', coptic: 'Ⲧⲉⲛⲑⲏⲛⲟⲩ', tune: 'Annual', lyrics: 'Ten-thino e-epshoi ni-sheri ente pi-ouwini...', notes: 'Strong opening call.' },
+      { id: 'midnight-hoos1', title: 'First Canticle (Asomen To Kyrio)', coptic: 'Ⲁⲥⲱⲙⲉⲛ ⲧⲱ Ⲕⲩⲣⲓⲱ', tune: 'Annual', lyrics: 'Tote af-hos enje Moyses nem nen-sheri em-Pisrael...', notes: 'Crisp verse-to-refrain transition.' }
+    ]},
+    { id: 'tasbeha-morning', title: 'Morning Praises', children: [], starters: [
+      { id: 'morning-tenoueh', title: 'Ten-oueh Ensok', coptic: 'Ⲧⲉⲛⲟⲩⲉϩ ⲛ̀ⲥⲱⲕ', tune: 'Annual', lyrics: 'Ten-oueh ensok khen pen-het terf...', notes: 'Uplifting morning melody.' }
+    ]}
+  ], starters: [] },
+  { id: 'kiahk-psalmody', title: 'Kiahk Psalmody', children: [], starters: [
+    { id: 'kiahk-74', title: '7 & 4 (Kiahk Praise Introduction)', coptic: 'Ⲡⲓϣⲁϣϥ ⲛⲉⲙ ⲡⲓϥ̀ⲧⲟⲟⲩ', tune: 'Kiahk', lyrics: 'A-ni-ethnos terou...', notes: 'Iconic Kiahk tune.' }
+  ]},
+  { id: 'feasts', title: 'Feasts', children: [
+    { id: 'minor-feasts', title: 'Minor Feasts of the Lord', children: [
+      { id: 'feast-circumcision', title: 'Circumcision', children: [], starters: [{ id: 'circ-praxis', title: 'Praxis Response (Circumcision)', coptic: 'Ⲡ̀ⲣⲁⲝⲓⲥ', tune: 'Joyous', lyrics: 'Khen pi-ehoou em-mah eshmen...', notes: 'Joyous festive cadence.' }] },
+      { id: 'feast-cana', title: 'Wedding at Cana of Galilee', children: [], starters: [{ id: 'cana-gospel', title: 'Gospel Response (Cana)', coptic: 'Ⲉⲩⲁⲅⲅⲉⲗⲓⲟⲛ', tune: 'Joyous', lyrics: 'Pikhristos pen-nouti af-i e-ti-Ghalilea...', notes: 'Bright joyful phrasing.' }] },
+      { id: 'feast-presentation', title: 'Presentation of the Lord in the Temple', children: [], starters: [{ id: 'pres-simeon', title: 'Hymn of St. Simeon (Tynou)', coptic: 'Ϯⲛⲟⲩ', tune: 'Joyous', lyrics: 'Tynou ek-e-kha pekvok evol...', notes: 'Warm triumphant tone.' }] },
+      { id: 'feast-transfiguration', title: 'Transfiguration', children: [], starters: [{ id: 'trans-gospel', title: 'Gospel Response (Transfiguration)', coptic: 'Ⲙⲉⲧⲁⲙⲟⲣⲫⲱⲥⲓⲥ', tune: 'Joyous', lyrics: 'Af-shovtf em-pou-emtho evol hijen pi-toou en-Thavor...', notes: 'Radiant joyous melody.' }] }
+    ], starters: [] },
+    { id: 'major-feasts', title: 'Major Feasts of the Lord', children: [
+      { id: 'feast-nativity', title: 'Nativity', children: [], starters: [{ id: 'nat-iparthenos', title: 'I-Parthenos (The Virgin Today)', coptic: 'Ⲏ̀ Ⲡⲁⲣⲑⲉⲛⲟⲥ', tune: 'Joyous', lyrics: 'I-Parthenos simeron ton yperousion tikti...', notes: 'Support breath on yperousion.' }] },
+      { id: 'feast-resurrection', title: 'Resurrection', children: [], starters: [{ id: 'res-christos', title: 'Khristos Anesti', coptic: 'Ⲭ̀ⲣⲓⲥⲧⲟⲥ ⲁ̀ⲛⲉⲥⲧⲏ', tune: 'Joyous', lyrics: 'Khristos anesti ek nekron, thanato thanaton patisas...', notes: 'Triumphant joyous pace.' }] },
+      { id: 'feast-theophany', title: 'Theophany', children: [], starters: [{ id: 'theo-oriran', title: 'O-riran (Epiphany)', coptic: 'Ⲟⲩⲣⲁⲛ', tune: 'Joyous', lyrics: 'I-ou-foni ef-osh evol hijen ni-moou...', notes: 'Joyous Theophany cadence.' }] },
+      { id: 'feast-ascension', title: 'Ascension', children: [], starters: [{ id: 'asc-afshe', title: 'Af-she Naf E-epshoi', coptic: 'Ⲁϥϣⲉ ⲛⲁϥ ⲉ̀ⲡ̀ϣⲱⲓ', tune: 'Joyous', lyrics: 'Af-she naf e-epshoi e-ni-fi-oui...', notes: 'Ascending joyful motif.' }] },
+      { id: 'feast-pentecost', title: 'Pentecost', children: [], starters: [{ id: 'pent-parakliton', title: 'Pi-Epnevma Em-Parakliton', coptic: 'Ⲡⲓⲡ̀ⲛⲉⲩⲙⲁ ⲙ̀Ⲡⲁⲣⲁⲕⲗⲏⲧⲟⲛ', tune: 'Joyous', lyrics: 'Pi-epnevma em-parakliton etaf-i ejen ni-apostolos...', notes: 'Festive Pentecost cadence.' }] }
+    ], starters: [] },
+    { id: 'feasts-mary-angels-saints', title: 'Feasts of St. Mary, Angels, and Saints', children: [], starters: [
+      { id: 'saints-michael', title: 'Doxology of Archangel Michael', coptic: 'Ⲙⲓⲭⲁⲏⲗ ⲡ̀ⲁⲣⲭⲱⲛ', tune: 'Annual', lyrics: 'Mikhael ep-arkhon en-na ni-fi-oui...', notes: 'Clear accent on ep-arkhon.' }
+    ]}
+  ], starters: [] },
+  { id: 'fasts', title: 'Fasts', children: [
+    { id: 'fast-great-lent', title: 'Great Lent', children: [], starters: [{ id: 'lent-megalou', title: 'Megalou', coptic: 'Ⲙⲉⲅⲁⲗⲟⲩ', tune: 'Great Lent', lyrics: 'Share efnouti ol em-pi-shoni...', notes: 'Deep penitent Great Lent mode.' }] },
+    { id: 'fast-holy-week', title: 'Holy Week (Pascha)', children: [], starters: [
+      { id: 'pascha-thok', title: 'Thok Te Ti-gom', coptic: 'Ⲑⲱⲕ ⲧⲉ ϯϫⲟⲙ', tune: 'Sad / Pascha', lyrics: 'Thok te ti-gom nem pi-o-ou nem pi-esmou nem pi-amahi sha eneh Amen...', notes: 'Observe the long weeping melismas carefully.' },
+      { id: 'pascha-pekethronos', title: 'Pek-ethronos', coptic: 'Ⲡⲉⲕⲑ̀ⲣⲟⲛⲟⲥ', tune: 'Sad / Pascha', lyrics: 'Pek-ethronos efnouti sha eneh ente pi-eneh...', notes: 'Great Friday 6th Hour centerpiece.' }
+    ]},
+    { id: 'fast-nativity', title: 'Nativity Fast', children: [], starters: [{ id: 'natfast-praxis', title: 'Nativity Fast Praxis Response', coptic: 'Ⲡ̀ⲣⲁⲝⲓⲥ', tune: 'Kiahk', lyrics: 'Shere ne o ti-parthenos...', notes: 'Warm Kiahk anticipation.' }] },
+    { id: 'fast-apostles', title: "Apostles' Fast", children: [], starters: [{ id: 'apfast-ontos', title: 'Ontos (Hymn of the Apostles)', coptic: 'Ⲟⲛⲧⲱⲥ', tune: 'Annual', lyrics: 'Ontos khen ou-methmi...', notes: 'Steady liturgical phrasing.' }] },
+    { id: 'fast-st-mary', title: "St. Mary's Fast", children: [], starters: [{ id: 'smfast-parth', title: 'Ti-Parthenos Maria', coptic: 'Ϯⲡⲁⲣⲑⲉⲛⲟⲥ Ⲙⲁⲣⲓⲁ', tune: 'Annual', lyrics: 'Shere ne Maria ti-mav em-Pikhristos...', notes: 'Devotional Marian tone.' }] },
+    { id: 'fast-jonah', title: "Jonah's Fast", children: [], starters: [{ id: 'jonah-ionas', title: 'Ionas Pi-eprefitis', coptic: 'Ⲓⲱⲛⲁⲥ ⲡⲓⲡ̀ⲣⲟⲫⲏⲧⲏⲥ', tune: 'Great Lent', lyrics: 'Ionas pi-eprefitis af-er shomt en-ehoou...', notes: 'Uses Great Lent melodic mode.' }] },
+    { id: 'fast-wed-fri', title: 'Wednesdays & Fridays', children: [], starters: [{ id: 'wf-epouro', title: 'Ep-ouro (O King of Peace)', coptic: 'Ⲡ̀ⲟⲩⲣⲟ', tune: 'Annual', lyrics: 'Ep-ouro ente ti-hirini moi nan entek-hirini...', notes: 'Classic annual hymn.' }] }
+  ], starters: [] }
+];
+
+const BOLES_MALAK_TREE = [
+  {
+    "id": "deacon-responses",
+    "title": "Deacon Responses",
+    "children": [
+
+    ],
+    "starters": [
+      {
+        "id": "bm-deacon-responses-liturgy-aspazesthe-large",
+        "title": "Liturgy - Aspazesthe (Large)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Aspazesthe (Large).mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-aspazesthe-small",
+        "title": "Liturgy - Aspazesthe (Small)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Aspazesthe (Small).mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-binishti-large",
+        "title": "Liturgy - Binishti (Large)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Binishti (Large).mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-binishti-small",
+        "title": "Liturgy - Binishti (Small)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Binishti (Small).mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-confession-response-amen-amen-am",
+        "title": "Liturgy - Confession Response (Amen Amen Amen Tennahti)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Confession Response (Amen Amen Amen Tennahti).mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-creed-introduction-en-sophia-the",
+        "title": "Liturgy - Creed Introduction (En Sophia Theou)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Creed Introduction (En Sophia Theou).mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-epshis",
+        "title": "Liturgy - Epshis",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Epshis.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-litany-of-the-clergy",
+        "title": "Liturgy - Litany of the Clergy",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Litany of the Clergy.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-litany-of-the-fathers",
+        "title": "Liturgy - Litany of the Fathers",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Litany of the Fathers.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-litany-of-the-fruits",
+        "title": "Liturgy - Litany of the Fruits",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Litany of the Fruits.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-litany-of-the-oblations-st-basil",
+        "title": "Liturgy - Litany of the Oblations (St. Basil)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Litany of the Oblations (St. Basil).mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-litany-of-the-oblations-st-grego",
+        "title": "Liturgy - Litany of the Oblations (St. Gregory)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Litany of the Oblations (St. Gregory).mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-litany-of-the-peace",
+        "title": "Liturgy - Litany of the Peace",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Litany of the Peace.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-litany-of-the-place",
+        "title": "Liturgy - Litany of the Place",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Litany of the Place.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-litany-of-the-seeds",
+        "title": "Liturgy - Litany of the Seeds",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Litany of the Seeds.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-litany-of-the-waters",
+        "title": "Liturgy - Litany of the Waters",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Litany of the Waters.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-post-commemoration-response-and-",
+        "title": "Liturgy - Post-Commemoration Response and Al-Qari'oon",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Post-Commemoration Response and Al-Qari'oon.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-post-lord-s-prayer-tas-kefalas-i",
+        "title": "Liturgy - Post-Lord's Prayer (Tas Kefalas Imon and Enophomen)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Post-Lord's Prayer (Tas Kefalas Imon and Enophomen).mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-pre-fraction-response-amen-amen-",
+        "title": "Liturgy - Pre-Fraction Response (Amen Amen Prosevksasthe)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Pre-Fraction Response (Amen Amen Prosevksasthe).mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-reconciliation-prayer-response-s",
+        "title": "Liturgy - Reconciliation Prayer Response (St. Basil)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Reconciliation Prayer Response (St. Basil).mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-reconciliation-prayer-response-s-21",
+        "title": "Liturgy - Reconciliation Prayer Response (St. Gregory)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Reconciliation Prayer Response (St. Gregory).mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-watos-aspasmos-response",
+        "title": "Liturgy - Watos Aspasmos Response",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Watos Aspasmos Response.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-liturgy-worship-god-in-fear-oost-em-efno",
+        "title": "Liturgy - Worship God in Fear (Oost Em-Efnouti)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Liturgy - Worship God in Fear (Oost Em-Efnouti).mp3"
+      },
+      {
+        "id": "bm-deacon-responses-offering-of-the-lamb-amen-is-patir-large",
+        "title": "Offering of the Lamb - Amen Is Patir (Large)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Offering of the Lamb - Amen Is Patir (Large).mp3"
+      },
+      {
+        "id": "bm-deacon-responses-offering-of-the-lamb-crosses-and-amen-is",
+        "title": "Offering of the Lamb - Crosses and Amen Is Patir (Small)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Offering of the Lamb - Crosses and Amen Is Patir (Small).mp3"
+      },
+      {
+        "id": "bm-deacon-responses-offering-of-the-lamb-litany-of-the-oblat",
+        "title": "Offering of the Lamb - Litany of the Oblations",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Offering of the Lamb - Litany of the Oblations.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-vespers-and-matins-conclusion-tas-kefala",
+        "title": "Vespers and Matins - Conclusion (Tas Kefalas Imon)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Vespers and Matins - Conclusion (Tas Kefalas Imon).mp3"
+      },
+      {
+        "id": "bm-deacon-responses-vespers-and-matins-gospel-litany-respons",
+        "title": "Vespers and Matins - Gospel Litany Response",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Vespers and Matins - Gospel Litany Response.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-vespers-and-matins-litany-of-the-assembl",
+        "title": "Vespers and Matins - Litany of the Assemblies",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Vespers and Matins - Litany of the Assemblies.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-vespers-and-matins-litany-of-the-departe",
+        "title": "Vespers and Matins - Litany of the Departed",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Vespers and Matins - Litany of the Departed.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-vespers-and-matins-litany-of-the-fathers",
+        "title": "Vespers and Matins - Litany of the Fathers",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Vespers and Matins - Litany of the Fathers.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-vespers-and-matins-litany-of-the-fruits",
+        "title": "Vespers and Matins - Litany of the Fruits",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Vespers and Matins - Litany of the Fruits.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-vespers-and-matins-litany-of-the-oblatio",
+        "title": "Vespers and Matins - Litany of the Oblations",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Vespers and Matins - Litany of the Oblations.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-vespers-and-matins-litany-of-the-peace",
+        "title": "Vespers and Matins - Litany of the Peace",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Vespers and Matins - Litany of the Peace.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-vespers-and-matins-litany-of-the-place",
+        "title": "Vespers and Matins - Litany of the Place",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Vespers and Matins - Litany of the Place.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-vespers-and-matins-litany-of-the-seeds",
+        "title": "Vespers and Matins - Litany of the Seeds",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Vespers and Matins - Litany of the Seeds.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-vespers-and-matins-litany-of-the-sick",
+        "title": "Vespers and Matins - Litany of the Sick",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Vespers and Matins - Litany of the Sick.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-vespers-and-matins-litany-of-the-travele",
+        "title": "Vespers and Matins - Litany of the Travelers",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Vespers and Matins - Litany of the Travelers.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-vespers-and-matins-litany-of-the-waters",
+        "title": "Vespers and Matins - Litany of the Waters",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Vespers and Matins - Litany of the Waters.mp3"
+      },
+      {
+        "id": "bm-deacon-responses-vespers-and-matins-prayer-of-thanksgivin",
+        "title": "Vespers and Matins - Prayer of Thanksgiving Responses",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Deacon Responses/Vespers and Matins - Prayer of Thanksgiving Responses.mp3"
+      }
+    ]
+  },
+  {
+    "id": "liturgy-responses",
+    "title": "Liturgy Responses",
+    "children": [
+
+    ],
+    "starters": [
+      {
+        "id": "bm-liturgy-responses-alleluia-offering-of-the-lamb",
+        "title": "Alleluia (Offering of the Lamb)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Alleluia (Offering of the Lamb).mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-annual-distribution-psalm-150",
+        "title": "Annual Distribution (Psalm 150)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Annual Distribution (Psalm 150).mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-annual-gospel-response",
+        "title": "Annual Gospel Response",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Annual Gospel Response.mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-conclusion-of-prayers-soti-emmon-amin-es",
+        "title": "Conclusion of Prayers (Soti Emmon & Amin Es-eshobi)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Conclusion of Prayers (Soti Emmon & Amin Es-eshobi).mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-hiteni-intercessions",
+        "title": "Hiteni (Intercessions)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Hiteni (Intercessions).mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-liturgy-agios-post-agios-institution-res",
+        "title": "Liturgy - Agios, Post-Agios & Institution Responses",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Liturgy - Agios, Post-Agios & Institution Responses.mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-liturgy-commemoration-fraction-confessio",
+        "title": "Liturgy - Commemoration, Fraction & Confession Responses",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Liturgy - Commemoration, Fraction & Confession Responses.mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-liturgy-creed-response-ten-osht",
+        "title": "Liturgy - Creed Response (Ten-osht)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Liturgy - Creed Response (Ten-osht).mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-liturgy-gregorian-litany-response-beklao",
+        "title": "Liturgy - Gregorian Litany Response (Beklaou)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Liturgy - Gregorian Litany Response (Beklaou).mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-liturgy-institution-litanies-responses-s",
+        "title": "Liturgy - Institution & Litanies Responses (St. Basil)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Liturgy - Institution & Litanies Responses (St. Basil).mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-liturgy-reconciliation-anaphora-response",
+        "title": "Liturgy - Reconciliation & Anaphora Responses (St. Basil)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Liturgy - Reconciliation & Anaphora Responses (St. Basil).mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-liturgy-st-cyril-liturgy-responses-oos-b",
+        "title": "Liturgy - St. Cyril Liturgy Responses (Oos Berin)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Liturgy - St. Cyril Liturgy Responses (Oos Berin).mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-ni-savev-tiro-extended",
+        "title": "Ni-savev tiro (Extended)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Ni-savev tiro (Extended).mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-offering-of-the-lamb-alleluia-e-e-ekhon-",
+        "title": "Offering of the Lamb - Alleluia E-E-Ekhon (Great Lent Weekdays)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Offering of the Lamb - Alleluia E-E-Ekhon (Great Lent Weekdays).mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-offering-of-the-lamb-alleluia-faipepi-sa",
+        "title": "Offering of the Lamb - Alleluia Faipepi (Sat, Sun & Feasts)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Offering of the Lamb - Alleluia Faipepi (Sat, Sun & Feasts).mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-offering-of-the-lamb-alleluia-je-evmevi-",
+        "title": "Offering of the Lamb - Alleluia Je-evmevi (Weekdays & Fasts)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Offering of the Lamb - Alleluia Je-evmevi (Weekdays & Fasts).mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-offering-of-the-lamb-ni-savev-tiro-in-pr",
+        "title": "Offering of the Lamb - Ni-savev tiro (In Presence of Patriarch or Bishop)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Offering of the Lamb - Ni-savev tiro (In Presence of Patriarch or Bishop).mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-pi-ehmot-ghar-in-presence-of-patriarch-o",
+        "title": "Pi-ehmot ghar (In Presence of Patriarch or Bishop)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Pi-ehmot ghar (In Presence of Patriarch or Bishop).mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-shere-ne-maria-small-annual-praxis-respo",
+        "title": "Shere Ne Maria (Small Annual Praxis Response)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Shere Ne Maria (Small Annual Praxis Response).mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-tai-shori-golden-censer-sat-sun",
+        "title": "Tai-shori (Golden Censer - Sat & Sun)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Tai-shori (Golden Censer - Sat & Sun).mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-ten-o-osht-hymn-of-blessing",
+        "title": "Ten O'osht (Hymn of Blessing)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Ten O'osht (Hymn of Blessing).mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-ti-shori-golden-censer-wed-fri",
+        "title": "Ti-shori (Golden Censer - Wed & Fri)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Ti-shori (Golden Censer - Wed & Fri).mp3"
+      },
+      {
+        "id": "bm-liturgy-responses-trisagion-annual",
+        "title": "Trisagion (Annual)",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Liturgy Responses/Trisagion (Annual).mp3"
+      }
+    ]
+  },
+  {
+    "id": "kiahk-psalmody",
+    "title": "Kiahk Psalmody",
+    "children": [
+
+    ],
+    "starters": [
+      {
+        "id": "bm-kiahk-psalmody-kiahk-1st-3rd-sunday-praxis-response",
+        "title": "Kiahk - 1st & 3rd Sunday Praxis Response",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - 1st & 3rd Sunday Praxis Response.mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-1st-adam-aspasmos",
+        "title": "Kiahk - 1st Adam Aspasmos",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - 1st Adam Aspasmos.mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-1st-doxology",
+        "title": "Kiahk - 1st Doxology",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - 1st Doxology.mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-1st-sunday-gospel-response",
+        "title": "Kiahk - 1st Sunday Gospel Response",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - 1st Sunday Gospel Response.mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-1st-watos-aspasmos",
+        "title": "Kiahk - 1st Watos Aspasmos",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - 1st Watos Aspasmos.mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-2nd-adam-aspasmos",
+        "title": "Kiahk - 2nd Adam Aspasmos",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - 2nd Adam Aspasmos.mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-2nd-doxology-virgin-mary",
+        "title": "Kiahk - 2nd Doxology (Virgin Mary)",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - 2nd Doxology (Virgin Mary).mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-2nd-sunday-gospel-response",
+        "title": "Kiahk - 2nd Sunday Gospel Response",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - 2nd Sunday Gospel Response.mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-2nd-sunday-praxis-response",
+        "title": "Kiahk - 2nd Sunday Praxis Response",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - 2nd Sunday Praxis Response.mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-2nd-watos-aspasmos",
+        "title": "Kiahk - 2nd Watos Aspasmos",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - 2nd Watos Aspasmos.mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-3rd-doxology-annunciation-by-gabri",
+        "title": "Kiahk - 3rd Doxology (Annunciation by Gabriel)",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - 3rd Doxology (Annunciation by Gabriel).mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-3rd-sunday-gospel-response",
+        "title": "Kiahk - 3rd Sunday Gospel Response",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - 3rd Sunday Gospel Response.mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-4th-adam-aspasmos",
+        "title": "Kiahk - 4th Adam Aspasmos",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - 4th Adam Aspasmos.mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-4th-doxology-annunciation-and-29-b",
+        "title": "Kiahk - 4th Doxology (Annunciation and 29 Baramhat)",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - 4th Doxology (Annunciation and 29 Baramhat).mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-4th-sunday-gospel-response",
+        "title": "Kiahk - 4th Sunday Gospel Response",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - 4th Sunday Gospel Response.mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-4th-sunday-praxis-response",
+        "title": "Kiahk - 4th Sunday Praxis Response",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - 4th Sunday Praxis Response.mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-5th-doxology-annunciation-to-zecha",
+        "title": "Kiahk - 5th Doxology (Annunciation to Zechariah and Mary)",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - 5th Doxology (Annunciation to Zechariah and Mary).mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-6th-doxology-archangel-gabriel",
+        "title": "Kiahk - 6th Doxology (Archangel Gabriel)",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - 6th Doxology (Archangel Gabriel).mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-alleluia-and-distribution-psalm-ps",
+        "title": "Kiahk - Alleluia and Distribution Psalm (Psalm 150)",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - Alleluia and Distribution Psalm (Psalm 150).mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-alleluia",
+        "title": "Kiahk - Alleluia",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - Alleluia.mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-conclusion-of-the-liturgy",
+        "title": "Kiahk - Conclusion of the Liturgy",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - Conclusion of the Liturgy.mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-conclusion-of-vespers-and-matins-p",
+        "title": "Kiahk - Conclusion of Vespers and Matins Prayers",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - Conclusion of Vespers and Matins Prayers.mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-distribution-psalm-psalm-150",
+        "title": "Kiahk - Distribution Psalm (Psalm 150)",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - Distribution Psalm (Psalm 150).mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-ef-embsha-ghar",
+        "title": "Kiahk - Ef-embsha Ghar",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - Ef-embsha Ghar.mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-el-mehayer-before-trisagion",
+        "title": "Kiahk - El-Mehayer (Before Trisagion)",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - El-Mehayer (Before Trisagion).mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-hiteni-intercessions",
+        "title": "Kiahk - Hiteni (Intercessions)",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - Hiteni (Intercessions).mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-introduction-by-h-g-bishop-morcos",
+        "title": "Kiahk - Introduction by H.G. Bishop Morcos",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - Introduction by H.G. Bishop Morcos.mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-introduction-to-the-doxologies",
+        "title": "Kiahk - Introduction to the Doxologies",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - Introduction to the Doxologies.mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-je-ef-esmaro-ot-intro-to-ef-embsha",
+        "title": "Kiahk - Je Ef-esmaro'ot (Intro to Ef-embsha Ghar)",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - Je Ef-esmaro'ot (Intro to Ef-embsha Ghar).mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-marotchasp-in-presence-of-patriarc",
+        "title": "Kiahk - Marotchasp (In Presence of Patriarch or Bishop)",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - Marotchasp (In Presence of Patriarch or Bishop).mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-method-of-chanting-the-psalm-1st-s",
+        "title": "Kiahk - Method of Chanting the Psalm (1st Sunday)",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - Method of Chanting the Psalm (1st Sunday).mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-morning-bell-verses-arba-el-naqous",
+        "title": "Kiahk - Morning Bell Verses (Arba El-Naqous)",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - Morning Bell Verses (Arba El-Naqous).mp3"
+      },
+      {
+        "id": "bm-kiahk-psalmody-kiahk-ti-parthenos-mariam",
+        "title": "Kiahk - Ti-Parthenos Mariam",
+        "coptic": "",
+        "tune": "Kiahk",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Kiahk Psalmody/Kiahk - Ti-Parthenos Mariam.mp3"
+      }
+    ]
+  },
+  {
+    "id": "feasts",
+    "title": "Feasts",
+    "children": [
+
+    ],
+    "starters": [
+      {
+        "id": "bm-feasts-apostles-feast-complete-lakkan-rite",
+        "title": "Apostles' Feast - Complete Lakkan Rite",
+        "coptic": "",
+        "tune": "Joyous",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Feasts/Apostles' Feast - Complete Lakkan Rite.mp3"
+      },
+      {
+        "id": "bm-feasts-ep-etjik-evol-feast-of-the-cross-and-pal",
+        "title": "Ep-etjik evol (Feast of the Cross and Palm Sunday)",
+        "coptic": "",
+        "tune": "Joyous",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Feasts/Ep-etjik evol (Feast of the Cross and Palm Sunday).mp3"
+      },
+      {
+        "id": "bm-feasts-nativity-liturgy-psalm-psalm-110",
+        "title": "Nativity - Liturgy Psalm (Psalm 110)",
+        "coptic": "",
+        "tune": "Joyous",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Feasts/Nativity - Liturgy Psalm (Psalm 110).mp3"
+      },
+      {
+        "id": "bm-feasts-nativity-onof-emmo-maria",
+        "title": "Nativity - Onof Emmo Maria",
+        "coptic": "",
+        "tune": "Joyous",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Feasts/Nativity - Onof Emmo Maria.mp3"
+      }
+    ]
+  },
+  {
+    "id": "fasts",
+    "title": "Fasts",
+    "children": [
+      {
+        "id": "fast-great-lent",
+        "title": "Great Lent",
+        "children": [
+
+        ],
+        "starters": [
+          {
+            "id": "bm-great-lent-great-lent-1st-and-2nd-doxologies-sat-an",
+            "title": "Great Lent - 1st and 2nd Doxologies (Sat and Sun)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - 1st and 2nd Doxologies (Sat and Sun).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-3rd-and-4th-doxologies-sat-an",
+            "title": "Great Lent - 3rd and 4th Doxologies (Sat and Sun)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - 3rd and 4th Doxologies (Sat and Sun).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-5th-doxology-and-conclusion-s",
+            "title": "Great Lent - 5th Doxology and Conclusion (Sat and Sun)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - 5th Doxology and Conclusion (Sat and Sun).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-8th-and-9th-stanzas-of-the-th",
+            "title": "Great Lent - 8th and 9th Stanzas of the Theotokia",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - 8th and 9th Stanzas of the Theotokia.mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-adam-aspasmos",
+            "title": "Great Lent - Adam Aspasmos",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Adam Aspasmos.mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-alleluia-e-e-ekhon-weekdays",
+            "title": "Great Lent - Alleluia E-E-Ekhon (Weekdays)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Alleluia E-E-Ekhon (Weekdays).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-ari-ten-thonti",
+            "title": "Great Lent - Ari-ten-thonti",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Ari-ten-thonti.mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-conclusion-of-prayers-sat-and",
+            "title": "Great Lent - Conclusion of Prayers (Sat and Sun)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Conclusion of Prayers (Sat and Sun).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-conclusion-of-prayers-weekday",
+            "title": "Great Lent - Conclusion of Prayers (Weekdays)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Conclusion of Prayers (Weekdays).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-conclusion-of-vespers-praises",
+            "title": "Great Lent - Conclusion of Vespers Praises",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Conclusion of Vespers Praises.mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-distribution-psalm-sat-and-su",
+            "title": "Great Lent - Distribution Psalm (Sat and Sun)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Distribution Psalm (Sat and Sun).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-distribution-psalm-weekdays",
+            "title": "Great Lent - Distribution Psalm (Weekdays)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Distribution Psalm (Weekdays).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-doxologies-weekdays",
+            "title": "Great Lent - Doxologies (Weekdays)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Doxologies (Weekdays).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-el-mehayer-sat-and-sun",
+            "title": "Great Lent - El-Mehayer (Sat and Sun)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - El-Mehayer (Sat and Sun).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-entho-te-ti-shori-weekdays",
+            "title": "Great Lent - Entho Te Ti-shori (Weekdays)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Entho Te Ti-shori (Weekdays).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-gospel-response-sat-and-sun",
+            "title": "Great Lent - Gospel Response (Sat and Sun)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Gospel Response (Sat and Sun).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-gospel-response-for-matins-an",
+            "title": "Great Lent - Gospel Response for Matins and Liturgy (Weekdays)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Gospel Response for Matins and Liturgy (Weekdays).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-introduction-and-watos-psali",
+            "title": "Great Lent - Introduction and Watos Psali",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Introduction and Watos Psali.mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-kyrie-eleison-for-matins-week",
+            "title": "Great Lent - Kyrie Eleison for Matins (Weekdays)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Kyrie Eleison for Matins (Weekdays).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-lenten-litany-el-tolba-eklino",
+            "title": "Great Lent - Lenten Litany (El-Tolba - Eklinomen)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Lenten Litany (El-Tolba - Eklinomen).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-lenten-shere-al-sherat",
+            "title": "Great Lent - Lenten Shere (Al-Sherat)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Lenten Shere (Al-Sherat).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-megalou-sat-and-sun",
+            "title": "Great Lent - Megalou (Sat and Sun)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Megalou (Sat and Sun).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-morning-bell-verses-sat-and-s",
+            "title": "Great Lent - Morning Bell Verses (Sat and Sun)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Morning Bell Verses (Sat and Sun).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-nif-senti-weekdays",
+            "title": "Great Lent - Nif-senti (Weekdays)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Nif-senti (Weekdays).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-o-nishti-sat-and-sun",
+            "title": "Great Lent - O-nishti (Sat and Sun)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - O-nishti (Sat and Sun).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-o-nishti-em-mysterion",
+            "title": "Great Lent - O-nishti Em-mysterion",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - O-nishti Em-mysterion.mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-pi-mai-romi-weekdays",
+            "title": "Great Lent - Pi-mai-romi (Weekdays)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Pi-mai-romi (Weekdays).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-praxis-response-sat-and-sun",
+            "title": "Great Lent - Praxis Response (Sat and Sun)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Praxis Response (Sat and Sun).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-prophecy-introduction-for-mat",
+            "title": "Great Lent - Prophecy Introduction for Matins (Weekdays)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Prophecy Introduction for Matins (Weekdays).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-share-efnouti-weekdays",
+            "title": "Great Lent - Share Efnouti (Weekdays)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Share Efnouti (Weekdays).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-the-great-tarh-al-tarh-al-kab",
+            "title": "Great Lent - The Great Tarh (Al-Tarh Al-Kabir)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - The Great Tarh (Al-Tarh Al-Kabir).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-theotokia-coptic-and-arabic-s",
+            "title": "Great Lent - Theotokia (Coptic and Arabic Stanzas)",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Theotokia (Coptic and Arabic Stanzas).mp3"
+          },
+          {
+            "id": "bm-great-lent-great-lent-watos-aspasmos",
+            "title": "Great Lent - Watos Aspasmos",
+            "coptic": "",
+            "tune": "Great Lent",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Great Lent/Great Lent - Watos Aspasmos.mp3"
+          }
+        ]
+      },
+      {
+        "id": "fast-holy-week",
+        "title": "Holy Week (Pascha)",
+        "children": [
+
+        ],
+        "starters": [
+          {
+            "id": "bm-holy-week-covenant-thursday-af-etchnon",
+            "title": "Covenant Thursday - Af-etchnon",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Covenant Thursday - Af-etchnon.mp3"
+          },
+          {
+            "id": "bm-holy-week-covenant-thursday-fai-eta-enf",
+            "title": "Covenant Thursday - Fai Eta-enf",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Covenant Thursday - Fai Eta-enf.mp3"
+          },
+          {
+            "id": "bm-holy-week-covenant-thursday-judas-hymn-coptic-and-",
+            "title": "Covenant Thursday - Judas Hymn (Coptic and Arabic)",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Covenant Thursday - Judas Hymn (Coptic and Arabic).mp3"
+          },
+          {
+            "id": "bm-holy-week-covenant-thursday-order-of-lakkan",
+            "title": "Covenant Thursday - Order of Lakkan",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Covenant Thursday - Order of Lakkan.mp3"
+          },
+          {
+            "id": "bm-holy-week-covenant-thursday-order-of-liturgy",
+            "title": "Covenant Thursday - Order of Liturgy",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Covenant Thursday - Order of Liturgy.mp3"
+          },
+          {
+            "id": "bm-holy-week-covenant-thursday-order-of-matins",
+            "title": "Covenant Thursday - Order of Matins",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Covenant Thursday - Order of Matins.mp3"
+          },
+          {
+            "id": "bm-holy-week-good-friday-6th-hour-pauline-ti-epistoli",
+            "title": "Good Friday - 6th Hour Pauline (Ti-epistoli)",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Good Friday - 6th Hour Pauline (Ti-epistoli).mp3"
+          },
+          {
+            "id": "bm-holy-week-good-friday-6th-hour-stanzas-and-respons",
+            "title": "Good Friday - 6th Hour Stanzas and Responses",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Good Friday - 6th Hour Stanzas and Responses.mp3"
+          },
+          {
+            "id": "bm-holy-week-good-friday-9th-hour-pauline-ethveti-ana",
+            "title": "Good Friday - 9th Hour Pauline (Ethveti Anastasis)",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Good Friday - 9th Hour Pauline (Ethveti Anastasis).mp3"
+          },
+          {
+            "id": "bm-holy-week-good-friday-9th-hour-stanzas-and-respons",
+            "title": "Good Friday - 9th Hour Stanzas and Responses",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Good Friday - 9th Hour Stanzas and Responses.mp3"
+          },
+          {
+            "id": "bm-holy-week-good-friday-faith-of-the-right-hand-thie",
+            "title": "Good Friday - Faith of the Right-Hand Thief (Amana)",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Good Friday - Faith of the Right-Hand Thief (Amana).mp3"
+          },
+          {
+            "id": "bm-holy-week-good-friday-golgotha-12th-hour-conclusio",
+            "title": "Good Friday - Golgotha (12th Hour Conclusion)",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Good Friday - Golgotha (12th Hour Conclusion).mp3"
+          },
+          {
+            "id": "bm-holy-week-good-friday-great-sad-agios",
+            "title": "Good Friday - Great Sad Agios",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Good Friday - Great Sad Agios.mp3"
+          },
+          {
+            "id": "bm-holy-week-good-friday-o-monogenis",
+            "title": "Good Friday - O Monogenis",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Good Friday - O Monogenis.mp3"
+          },
+          {
+            "id": "bm-holy-week-good-friday-order-of-11th-and-12th-hours",
+            "title": "Good Friday - Order of 11th and 12th Hours",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Good Friday - Order of 11th and 12th Hours.mp3"
+          },
+          {
+            "id": "bm-holy-week-good-friday-ti-shori-big-sad",
+            "title": "Good Friday - Ti-shori (Big - Sad)",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Good Friday - Ti-shori (Big - Sad).mp3"
+          },
+          {
+            "id": "bm-holy-week-good-friday-ti-shori-small-sad",
+            "title": "Good Friday - Ti-shori (Small - Sad)",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Good Friday - Ti-shori (Small - Sad).mp3"
+          },
+          {
+            "id": "bm-holy-week-holy-week-conclusion-of-the-hours",
+            "title": "Holy Week - Conclusion of the Hours",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Holy Week - Conclusion of the Hours.mp3"
+          },
+          {
+            "id": "bm-holy-week-holy-week-gospel-coptic-and-arabic",
+            "title": "Holy Week - Gospel (Coptic and Arabic)",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Holy Week - Gospel (Coptic and Arabic).mp3"
+          },
+          {
+            "id": "bm-holy-week-holy-week-intro-and-conclusion-of-the-ta",
+            "title": "Holy Week - Intro and Conclusion of the Tarh",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Holy Week - Intro and Conclusion of the Tarh.mp3"
+          },
+          {
+            "id": "bm-holy-week-holy-week-pascha-praises-thok-te-ti-gom",
+            "title": "Holy Week - Pascha Praises (Thok te ti-gom)",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Holy Week - Pascha Praises (Thok te ti-gom).mp3"
+          },
+          {
+            "id": "bm-holy-week-holy-week-pek-ethronos",
+            "title": "Holy Week - Pek-ethronos",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Holy Week - Pek-ethronos.mp3"
+          },
+          {
+            "id": "bm-holy-week-holy-week-prophecies-intro-and-conclusio",
+            "title": "Holy Week - Prophecies, Intro and Conclusion of Homily",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Holy Week - Prophecies, Intro and Conclusion of Homily.mp3"
+          },
+          {
+            "id": "bm-holy-week-holy-week-sad-praxis-al-ibraksis-al-haza",
+            "title": "Holy Week - Sad Praxis (Al-Ibraksis Al-Hazaini)",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Holy Week - Sad Praxis (Al-Ibraksis Al-Hazaini).mp3"
+          },
+          {
+            "id": "bm-holy-week-holy-week-sad-tai-shori",
+            "title": "Holy Week - Sad Tai-shori",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Holy Week - Sad Tai-shori.mp3"
+          },
+          {
+            "id": "bm-holy-week-palm-sunday-9th-hour-psalm",
+            "title": "Palm Sunday - 9th Hour Psalm",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Palm Sunday - 9th Hour Psalm.mp3"
+          },
+          {
+            "id": "bm-holy-week-palm-sunday-ke-eperto",
+            "title": "Palm Sunday - Ke Eperto",
+            "coptic": "",
+            "tune": "Sad / Pascha",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Holy Week/Palm Sunday - Ke Eperto.mp3"
+          }
+        ]
+      },
+      {
+        "id": "fast-joyous-saturday",
+        "title": "Joyous Saturday",
+        "children": [
+
+        ],
+        "starters": [
+          {
+            "id": "bm-joyous-saturday-joyous-saturday-al-asbat-twelve-tribes",
+            "title": "Joyous Saturday - Al-Asbat (Twelve Tribes)",
+            "coptic": "",
+            "tune": "Joyous Saturday",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Joyous Saturday/Joyous Saturday - Al-Asbat (Twelve Tribes).mp3"
+          },
+          {
+            "id": "bm-joyous-saturday-joyous-saturday-alleluia-for-book-of-rev",
+            "title": "Joyous Saturday - Alleluia for Book of Revelation",
+            "coptic": "",
+            "tune": "Joyous Saturday",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Joyous Saturday/Joyous Saturday - Alleluia for Book of Revelation.mp3"
+          },
+          {
+            "id": "bm-joyous-saturday-joyous-saturday-anok-pe-pi-koji",
+            "title": "Joyous Saturday - Anok Pe Pi-koji",
+            "coptic": "",
+            "tune": "Joyous Saturday",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Joyous Saturday/Joyous Saturday - Anok Pe Pi-koji.mp3"
+          },
+          {
+            "id": "bm-joyous-saturday-joyous-saturday-doxology",
+            "title": "Joyous Saturday - Doxology",
+            "coptic": "",
+            "tune": "Joyous Saturday",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Joyous Saturday/Joyous Saturday - Doxology.mp3"
+          },
+          {
+            "id": "bm-joyous-saturday-joyous-saturday-fi-ete-ouon",
+            "title": "Joyous Saturday - Fi-ete-ouon",
+            "coptic": "",
+            "tune": "Joyous Saturday",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Joyous Saturday/Joyous Saturday - Fi-ete-ouon.mp3"
+          },
+          {
+            "id": "bm-joyous-saturday-joyous-saturday-hymn-of-the-stones-al-ah",
+            "title": "Joyous Saturday - Hymn of the Stones (Al-Ahgar)",
+            "coptic": "",
+            "tune": "Joyous Saturday",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Joyous Saturday/Joyous Saturday - Hymn of the Stones (Al-Ahgar).mp3"
+          },
+          {
+            "id": "bm-joyous-saturday-joyous-saturday-introduction-by-h-g-bish",
+            "title": "Joyous Saturday - Introduction by H.G. Bishop Daniel",
+            "coptic": "",
+            "tune": "Joyous Saturday",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Joyous Saturday/Joyous Saturday - Introduction by H.G. Bishop Daniel.mp3"
+          },
+          {
+            "id": "bm-joyous-saturday-joyous-saturday-liturgy-adam-aspasmos-an",
+            "title": "Joyous Saturday - Liturgy Adam Aspasmos and Distribution",
+            "coptic": "",
+            "tune": "Joyous Saturday",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Joyous Saturday/Joyous Saturday - Liturgy Adam Aspasmos and Distribution.mp3"
+          },
+          {
+            "id": "bm-joyous-saturday-joyous-saturday-liturgy-alleluia-and-tai",
+            "title": "Joyous Saturday - Liturgy Alleluia and Tai-shori",
+            "coptic": "",
+            "tune": "Joyous Saturday",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Joyous Saturday/Joyous Saturday - Liturgy Alleluia and Tai-shori.mp3"
+          },
+          {
+            "id": "bm-joyous-saturday-joyous-saturday-liturgy-conclusion-of-pr",
+            "title": "Joyous Saturday - Liturgy Conclusion of Prayers",
+            "coptic": "",
+            "tune": "Joyous Saturday",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Joyous Saturday/Joyous Saturday - Liturgy Conclusion of Prayers.mp3"
+          },
+          {
+            "id": "bm-joyous-saturday-joyous-saturday-liturgy-praxis-response",
+            "title": "Joyous Saturday - Liturgy Praxis Response",
+            "coptic": "",
+            "tune": "Joyous Saturday",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Joyous Saturday/Joyous Saturday - Liturgy Praxis Response.mp3"
+          },
+          {
+            "id": "bm-joyous-saturday-joyous-saturday-matins-conclusion-kyrie-",
+            "title": "Joyous Saturday - Matins Conclusion (Kyrie Eleison and Canon)",
+            "coptic": "",
+            "tune": "Joyous Saturday",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Joyous Saturday/Joyous Saturday - Matins Conclusion (Kyrie Eleison and Canon).mp3"
+          },
+          {
+            "id": "bm-joyous-saturday-joyous-saturday-matins-el-mehayer",
+            "title": "Joyous Saturday - Matins El-Mehayer",
+            "coptic": "",
+            "tune": "Joyous Saturday",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Joyous Saturday/Joyous Saturday - Matins El-Mehayer.mp3"
+          },
+          {
+            "id": "bm-joyous-saturday-joyous-saturday-matins-ke-eperto-and-gos",
+            "title": "Joyous Saturday - Matins Ke Eperto and Gospel",
+            "coptic": "",
+            "tune": "Joyous Saturday",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Joyous Saturday/Joyous Saturday - Matins Ke Eperto and Gospel.mp3"
+          },
+          {
+            "id": "bm-joyous-saturday-joyous-saturday-matins-pauline-epistle-e",
+            "title": "Joyous Saturday - Matins Pauline Epistle (Esve Ti-anastasis)",
+            "coptic": "",
+            "tune": "Joyous Saturday",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Joyous Saturday/Joyous Saturday - Matins Pauline Epistle (Esve Ti-anastasis).mp3"
+          },
+          {
+            "id": "bm-joyous-saturday-joyous-saturday-matins-psali-and-madih",
+            "title": "Joyous Saturday - Matins Psali and Madih",
+            "coptic": "",
+            "tune": "Joyous Saturday",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Joyous Saturday/Joyous Saturday - Matins Psali and Madih.mp3"
+          },
+          {
+            "id": "bm-joyous-saturday-joyous-saturday-matins-psalm",
+            "title": "Joyous Saturday - Matins Psalm",
+            "coptic": "",
+            "tune": "Joyous Saturday",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Joyous Saturday/Joyous Saturday - Matins Psalm.mp3"
+          },
+          {
+            "id": "bm-joyous-saturday-joyous-saturday-morning-bell-verses-mati",
+            "title": "Joyous Saturday - Morning Bell Verses (Matins)",
+            "coptic": "",
+            "tune": "Joyous Saturday",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Joyous Saturday/Joyous Saturday - Morning Bell Verses (Matins).mp3"
+          },
+          {
+            "id": "bm-joyous-saturday-joyous-saturday-ten-o-osht-hymn-of-bless",
+            "title": "Joyous Saturday - Ten O'osht (Hymn of Blessing) and Erep-esmo",
+            "coptic": "",
+            "tune": "Joyous Saturday",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Joyous Saturday/Joyous Saturday - Ten O'osht (Hymn of Blessing) and Erep-esmo.mp3"
+          },
+          {
+            "id": "bm-joyous-saturday-joyous-saturday-tenen",
+            "title": "Joyous Saturday - Tenen",
+            "coptic": "",
+            "tune": "Joyous Saturday",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Joyous Saturday/Joyous Saturday - Tenen.mp3"
+          },
+          {
+            "id": "bm-joyous-saturday-joyous-saturday-third-canticle-hoos-3",
+            "title": "Joyous Saturday - Third Canticle (Hoos 3)",
+            "coptic": "",
+            "tune": "Joyous Saturday",
+            "lyrics": "",
+            "notes": "Recorded by Deacon Boles Malak.",
+            "audioUrl": "media/audio/boles-malak/Joyous Saturday/Joyous Saturday - Third Canticle (Hoos 3).mp3"
+          }
+        ]
+      }
+    ],
+    "starters": [
+
+    ]
+  },
+  {
+    "id": "sacraments-rites",
+    "title": "Sacraments & Special Rites",
+    "children": [
+
+    ],
+    "starters": [
+      {
+        "id": "bm-sacraments-and-special-rites-holy-matrimony-complete-rite",
+        "title": "Holy Matrimony - Complete Rite",
+        "coptic": "",
+        "tune": "Liturgical Rite",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Sacraments and Special Rites/Holy Matrimony - Complete Rite.mp3"
+      },
+      {
+        "id": "bm-sacraments-and-special-rites-unction-of-the-sick-complete-rite",
+        "title": "Unction of the Sick - Complete Rite",
+        "coptic": "",
+        "tune": "Liturgical Rite",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Sacraments and Special Rites/Unction of the Sick - Complete Rite.mp3"
+      }
+    ]
+  },
+  {
+    "id": "annual-general",
+    "title": "Annual & General",
+    "children": [
+
+    ],
+    "starters": [
+      {
+        "id": "bm-annual-and-general-o-nem-nai",
+        "title": "O-nem-nai",
+        "coptic": "",
+        "tune": "Annual",
+        "lyrics": "",
+        "notes": "Recorded by Deacon Boles Malak.",
+        "audioUrl": "media/audio/boles-malak/Annual and General/O-nem-nai.mp3"
+      }
+    ]
+  }
+];
+
+function getSectionTreeFor(moalemId) {
+  return moalemId === 'boles-malak' ? BOLES_MALAK_TREE : SECTION_TREE;
+}
+
+const DB_NAME = 'CopticHymnsMediaDB';
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains('blobs')) db.createObjectStore('blobs');
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function putBlob(key, blob) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('blobs', 'readwrite');
+    tx.objectStore('blobs').put(blob, key);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function getBlob(key) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('blobs', 'readonly');
+    const req = tx.objectStore('blobs').get(key);
+    req.onsuccess = () => res(req.result || null);
+    req.onerror = () => rej(req.error);
+  });
+}
+async function delBlob(key) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('blobs', 'readwrite');
+    tx.objectStore('blobs').delete(key);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+
+const state = {
+  tab: 'library',
+  selectedCollection: null,
+  selectedMoalem: null,
+  sectionTrail: [],
+  selectedHymnId: null,
+  hazzatSource: 'hazzatCom',
+  customHymns: JSON.parse(localStorage.getItem('ch_custom_hymns') || '[]'),
+  mediaMap: JSON.parse(localStorage.getItem('ch_media_map') || '{}'),
+  mastered: JSON.parse(localStorage.getItem('ch_mastered') || '{}'),
+  takes: JSON.parse(localStorage.getItem('ch_takes') || '[]'),
+  session: JSON.parse(localStorage.getItem('ch_session') || 'null'),
+  chatHymn: null,
+  chatMessages: [{ role: 'assistant', content: 'Blessings! Ask me about any Coptic word, Bohairic pronunciation, liturgical context, or tricky hazza you are practicing.' }],
+  recording: false,
+  recorder: null,
+  recChunks: [],
+  recStart: 0,
+  recTimer: null,
+  latestTakeId: null,
+  authMode: 'signup',
+  authMsg: ''
+};
+
+function saveState() {
+  localStorage.setItem('ch_custom_hymns', JSON.stringify(state.customHymns));
+  localStorage.setItem('ch_media_map', JSON.stringify(state.mediaMap));
+  localStorage.setItem('ch_mastered', JSON.stringify(state.mastered));
+  localStorage.setItem('ch_takes', JSON.stringify(state.takes));
+  if (state.session) localStorage.setItem('ch_session', JSON.stringify(state.session));
+  else localStorage.removeItem('ch_session');
+}
+
+function getAllHymnsFor(moalemId, sectionPath, starters) {
+  const base = (starters || []).map(s => ({
+    id: moalemId + '::' + s.id,
+    moalemId, sectionPath,
+    title: s.title, coptic: s.coptic, tune: s.tune, lyrics: s.lyrics, notes: s.notes, audioUrl: s.audioUrl || null
+  }));
+  const custom = state.customHymns.filter(h => h.moalemId === moalemId && h.sectionPath === sectionPath);
+  return [...base, ...custom];
+}
+
+function findHymnById(hymnId) {
+  let found = state.customHymns.find(h => h.id === hymnId);
+  if (found) return found;
+  const [moalemId, rawId] = hymnId.split('::');
+  function walk(nodes, trail) {
+    for (const n of nodes) {
+      const next = [...trail, n.title];
+      if (n.starters && n.starters.length) {
+        for (const s of n.starters) {
+          if (s.id === rawId) {
+            return { id: hymnId, moalemId, sectionPath: next.join(' › '), title: s.title, coptic: s.coptic, tune: s.tune, lyrics: s.lyrics, notes: s.notes, audioUrl: s.audioUrl || null };
+          }
+        }
+      }
+      if (n.children && n.children.length) {
+        const res = walk(n.children, next);
+        if (res) return res;
+      }
+    }
+    return null;
+  }
+  return walk(getSectionTreeFor(moalemId), []);
+}
+
+function collectionName(id) {
+  const c = COLLECTIONS.find(x => x.id === id);
+  return c ? c.name : 'Collection';
+}
+
+function moalemName(id) {
+  const m = MOALEMEEN.find(x => x.id === id);
+  return m ? m.name : 'Moalem';
+}
+
+function moalemPhoto(id) {
+  const m = MOALEMEEN.find(x => x.id === id);
+  return m ? m.photo : '';
+}
+
+function moalemPhotoPos(id) {
+  const m = MOALEMEEN.find(x => x.id === id);
+  return (m && m.photoPos) ? m.photoPos : 'center center';
+}
+
+function esc(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  ['library','takes','chat','account'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+  });
+  render();
+}
+
+document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+function renderHeader() {
+  document.getElementById('headerUser').textContent = state.session ? ('Signed in: ' + state.session.name) : 'Guest Mode';
+}
+
+async function renderLibrary() {
+  const el = document.getElementById('tab-library');
+  if (state.selectedHymnId) {
+    await renderHymnDetail(el, state.selectedHymnId);
+    return;
+  }
+  if (!state.selectedCollection) {
+    el.innerHTML = `
+      <div class="card">
+        <h2 style="margin:0 0 12px;color:var(--burgundy);font-family:Georgia,serif;">Hymn Collections</h2>
+        ${COLLECTIONS.map(c => `
+          <button class="row-btn" onclick="selectCollection('${c.id}')">
+            <span>📁 <strong>${esc(c.name)}</strong></span>
+            <span class="muted">›</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+    return;
+  }
+
+  if (!state.selectedMoalem) {
+    const col = COLLECTIONS.find(c => c.id === state.selectedCollection);
+    const list = col ? col.moalemIds.map(id => MOALEMEEN.find(m => m.id === id)).filter(Boolean) : [];
+    el.innerHTML = `
+      <div class="crumb">
+        <button onclick="goRoot()">All Collections</button> ›
+        <span>${esc(collectionName(state.selectedCollection))}</span>
+      </div>
+      <div class="card">
+        <h2 style="margin:0 0 12px;color:var(--burgundy);font-family:Georgia,serif;">${esc(collectionName(state.selectedCollection))}</h2>
+        <div class="grid">
+          ${list.map(m => `
+            <div class="card moalem-card" style="margin:0" onclick="selectMoalem('${m.id}')">
+              <div class="avatar">
+                <img src="${esc(m.photo)}" alt="${esc(m.name)}" style="object-position:${esc(m.photoPos || 'center center')};" onerror="const p=this.parentElement;this.remove();if(p)p.textContent='${esc(m.initials)}';" />
+              </div>
+              <div style="font-weight:700;">${esc(m.name)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const rootTree = getSectionTreeFor(state.selectedMoalem);
+  let currentNodes = rootTree;
+  let leafNode = null;
+  for (const segId of state.sectionTrail) {
+    const match = currentNodes.find(n => n.id === segId);
+    if (!match) break;
+    if (!match.children || match.children.length === 0) {
+      leafNode = match;
+      break;
+    }
+    currentNodes = match.children;
+  }
+
+  const crumbTitles = [];
+  let walkNodes = rootTree;
+  for (const segId of state.sectionTrail) {
+    const match = walkNodes.find(n => n.id === segId);
+    if (!match) break;
+    crumbTitles.push({ id: match.id, title: match.title });
+    walkNodes = match.children || [];
+  }
+
+  const crumbHtml = `
+    <div class="crumb">
+      <button onclick="goRoot()">All Collections</button> ›
+      <button onclick="goCollection()">${esc(collectionName(state.selectedCollection))}</button> ›
+      <button onclick="goTrail(-1)">${esc(moalemName(state.selectedMoalem))}</button>
+      ${crumbTitles.map((c, idx) => ` › <button onclick="goTrail(${idx})">${esc(c.title)}</button>`).join('')}
+    </div>
+  `;
+
+  const bgPhoto = moalemPhoto(state.selectedMoalem);
+  const bgPos = moalemPhotoPos(state.selectedMoalem);
+  const bgImgHtml = bgPhoto ? `<img class="moalem-bg-img" src="${esc(bgPhoto)}" style="object-position:${esc(bgPos)};" alt="" onerror="this.style.display='none'" />` : '';
+  const folderPath = crumbTitles.map(c => c.title).join(' › ');
+  const aiFolderBtnHtml = `
+    <div style="margin-top:12px;">
+      <button class="btn btn-outline" style="width:100%;justify-content:center;border-color:var(--burgundy);color:var(--burgundy);background:rgba(255,255,255,0.9);" onclick="openFolderAI('${esc(state.selectedMoalem)}', '${esc(folderPath)}')">
+        💬 AI Hymn Tutor — Ask about hazza, Bohairic pronunciation, or liturgical context
+      </button>
+    </div>
+  `;
+
+  if (!leafNode) {
+    el.innerHTML = `
+      ${crumbHtml}
+      <div class="card moalem-bg-card">
+        ${bgImgHtml}
+        <div class="moalem-bg-content">
+          <h2 style="margin:0 0 12px;color:var(--burgundy);font-family:Georgia,serif;">${esc(crumbTitles.length ? crumbTitles[crumbTitles.length - 1].title : moalemName(state.selectedMoalem))}</h2>
+          ${currentNodes.map(n => `
+            <button class="row-btn" onclick="openSection('${n.id}')">
+              <span>📁 <strong>${esc(n.title)}</strong></span>
+              <span class="muted">›</span>
+            </button>
+          `).join('')}
+          ${aiFolderBtnHtml}
+        </div>
+      </div>
+    `;
+  } else {
+    const sectionPath = crumbTitles.map(c => c.title).join(' › ');
+    const hymns = getAllHymnsFor(state.selectedMoalem, sectionPath, leafNode.starters);
+    el.innerHTML = `
+      ${crumbHtml}
+      <div class="card moalem-bg-card">
+        ${bgImgHtml}
+        <div class="moalem-bg-content">
+          <div class="flex-between" style="margin-bottom:12px;">
+            <div>
+              <h2 style="margin:0;color:var(--burgundy);font-family:Georgia,serif;">${esc(leafNode.title)}</h2>
+              <div class="muted">${esc(moalemName(state.selectedMoalem))} • ${esc(sectionPath)}</div>
+            </div>
+            <button class="btn btn-primary" onclick="toggleAddHymnForm()">+ Add Hymn</button>
+          </div>
+          <div id="addHymnBox" class="card hidden" style="background:var(--parchment);">
+            <h3 style="margin:0 0 10px;font-size:0.95rem;">Add Hymn to ${esc(leafNode.title)}</h3>
+            <input id="nhTitle" placeholder="Hymn Title (required)" />
+            <input id="nhCoptic" placeholder="Coptic Title (optional)" />
+            <input id="nhTune" placeholder="Tune / Mode (e.g. Annual, Kiahk, Joyous)" value="Annual" />
+            <textarea id="nhLyrics" rows="2" placeholder="Lyrics / Text"></textarea>
+            <textarea id="nhNotes" rows="2" placeholder="Hazzat Notes"></textarea>
+            <button class="btn btn-primary" onclick="saveNewHymn('${esc(sectionPath)}')">Save Hymn</button>
+          </div>
+          ${hymns.map(h => {
+            const media = state.mediaMap[h.id] || {};
+            const done = !!state.mastered[h.id];
+            return `
+              <button class="row-btn" onclick="openHymn('${h.id}')">
+                <div>
+                  <div style="font-weight:700;">${esc(h.title)} ${done ? '✅' : ''}</div>
+                  ${h.coptic ? `<div style="color:var(--burgundy);font-size:0.85rem;">${esc(h.coptic)}</div>` : ''}
+                  <div style="margin-top:4px;">
+                    <span class="pill">${esc(h.tune)}</span>
+                    ${(h.audioUrl || media.audioKey) ? '<span class="pill pill-green">Audio Available</span>' : ''}
+                    ${(media.hazzatComKey || media.bolaMounirKey) ? '<span class="pill pill-blue">Hazzat PDF</span>' : ''}
+                  </div>
+                </div>
+                <span class="muted">›</span>
+              </button>
+            `;
+          }).join('')}
+          ${aiFolderBtnHtml}
+        </div>
+      </div>
+    `;
+  }
+}
+
+async function renderHymnDetail(el, hymnId) {
+  const hymn = findHymnById(hymnId);
+  if (!hymn) { state.selectedHymnId = null; renderLibrary(); return; }
+  const media = state.mediaMap[hymn.id] || {};
+  const audioBlob = media.audioKey ? await getBlob(media.audioKey) : null;
+  const audioUrl = audioBlob ? URL.createObjectURL(audioBlob) : (hymn.audioUrl ? encodeURI(hymn.audioUrl) : null);
+  const pdfKey = state.hazzatSource === 'hazzatCom' ? media.hazzatComKey : media.bolaMounirKey;
+  const pdfBlob = pdfKey ? await getBlob(pdfKey) : null;
+  const pdfUrl = pdfBlob ? URL.createObjectURL(pdfBlob) : null;
+  const latestTake = state.takes.find(t => t.id === state.latestTakeId && t.hymnId === hymn.id) || state.takes.find(t => t.hymnId === hymn.id);
+  const takeBlob = latestTake ? await getBlob(latestTake.blobKey) : null;
+  const takeUrl = takeBlob ? URL.createObjectURL(takeBlob) : null;
+  const done = !!state.mastered[hymn.id];
+
+  el.innerHTML = `
+    <div class="crumb">
+      <button onclick="closeHymn()">← Back to ${esc(hymn.sectionPath.split(' › ').pop())}</button>
+    </div>
+
+    <div class="card">
+      <div class="flex-between">
+        <div>
+          <div class="muted" style="color:var(--burgundy);font-weight:700;">${esc(moalemName(hymn.moalemId))}</div>
+          <h2 style="margin:2px 0;font-family:Georgia,serif;">${esc(hymn.title)}</h2>
+          ${hymn.coptic ? `<div style="color:var(--burgundy);font-size:1.05rem;">${esc(hymn.coptic)}</div>` : ''}
+          <div class="muted" style="margin-top:4px;">${esc(hymn.sectionPath)} • ${esc(hymn.tune)}</div>
+        </div>
+        <button class="btn ${done ? 'btn-gold' : 'btn-outline'}" onclick="toggleMastered('${hymn.id}')">
+          ${done ? '✅ Locked In' : 'Mark Locked In'}
+        </button>
+      </div>
+      <div style="margin-top:12px;">
+        <button class="btn btn-outline" style="width:100%;justify-content:center;border-color:var(--burgundy);color:var(--burgundy);" onclick="askAIAboutHymn('${hymn.id}')">
+          💬 Confused on a part? Ask AI Hymn Tutor
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:10px;">
+        <h3 style="margin:0;color:var(--burgundy);">🎵 Reference Audio</h3>
+      </div>
+      ${audioUrl ? `
+        <audio id="refAudioPlayer" controls src="${audioUrl}" style="width:100%;margin-bottom:8px;"></audio>
+        <div class="flex-between">
+          <div>
+            <button class="btn btn-outline" onclick="setSpeed(0.75)">0.75x</button>
+            <button class="btn btn-outline" onclick="setSpeed(1)">1x</button>
+            <button class="btn btn-outline" onclick="setSpeed(1.25)">1.25x</button>
+          </div>
+          <button class="btn btn-outline" id="loopBtn" onclick="toggleAudioLoop()">🔁 Loop: Off</button>
+        </div>
+      ` : `<p class="muted" style="margin:0;">No reference audio available yet for ${esc(moalemName(hymn.moalemId))}.</p>`}
+    </div>
+
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:10px;">
+        <h3 style="margin:0;color:var(--burgundy);">📄 Hazzat PDF</h3>
+      </div>
+      <div class="segmented">
+        <button class="${state.hazzatSource === 'hazzatCom' ? 'active' : ''}" onclick="setHazzatSource('hazzatCom')">Hazzat.com</button>
+        <button class="${state.hazzatSource === 'bolaMounir' ? 'active' : ''}" onclick="setHazzatSource('bolaMounir')">Bola Mounir Hazzats</button>
+      </div>
+      ${pdfUrl ? `<iframe class="pdf-frame" src="${pdfUrl}"></iframe>` : `<p class="muted" style="margin:0;">No ${state.hazzatSource === 'hazzatCom' ? 'Hazzat.com' : 'Bola Mounir Hazzats'} PDF available yet.</p>`}
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 10px;color:var(--burgundy);">🎙️ Record Yourself &amp; AI Correction</h3>
+      <button class="btn ${state.recording ? 'btn-danger' : 'btn-primary'}" style="width:100%;justify-content:center;padding:12px;" onclick="toggleRecording('${hymn.id}')">
+        ${state.recording ? '⏹️ Stop &amp; Save Recording' : '⏺️ Record Yourself to Lock It In'}
+      </button>
+      <div id="recStatus" class="muted" style="margin-top:8px;"></div>
+      ${latestTake && takeUrl ? `
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+          <div class="flex-between" style="margin-bottom:8px;">
+            <strong>Latest Saved Take (${new Date(latestTake.createdAt).toLocaleString()})</strong>
+            <button class="btn btn-gold" id="evalBtn" onclick="evaluateTakeAI('${latestTake.id}')">✨ AI Correct Recording</button>
+          </div>
+          <audio controls src="${takeUrl}" style="width:100%;"></audio>
+          ${latestTake.aiFeedback ? `<div class="feedback-box"><strong>AI Moalem Feedback:</strong>\n${esc(latestTake.aiFeedback)}</div>` : ''}
+        </div>
+      ` : ''}
+    </div>
+
+    <div class="card">
+      ${hymn.lyrics ? `<h3 style="margin:0 0 6px;color:var(--burgundy);">Lyrics / Text</h3><p style="margin:0 0 12px;white-space:pre-wrap;">${esc(hymn.lyrics)}</p>` : ''}
+      ${hymn.notes ? `<h3 style="margin:0 0 6px;color:var(--burgundy);">Hazzat &amp; Tune Notes</h3><p class="muted" style="margin:0;">${esc(hymn.notes)}</p>` : ''}
+    </div>
+  `;
+}
+
+async function renderTakes() {
+  const el = document.getElementById('tab-takes');
+  if (!state.takes.length) {
+    el.innerHTML = `<div class="card" style="text-align:center;padding:32px;"><h3>No Saved Recordings Yet</h3><p class="muted">Open any hymn in the Library tab and record yourself chanting to save takes and get AI corrections.</p></div>`;
+    return;
+  }
+  const cards = [];
+  for (const t of state.takes) {
+    const blob = await getBlob(t.blobKey);
+    const url = blob ? URL.createObjectURL(blob) : null;
+    cards.push(`
+      <div class="card">
+        <div class="flex-between">
+          <div>
+            <strong>${esc(t.hymnTitle)}</strong> ${t.lockedIn ? '✅' : ''}
+            <div class="muted">${esc(t.moalemName)} • ${esc(t.sectionPath)}</div>
+            <div class="muted" style="font-size:0.78rem;">${new Date(t.createdAt).toLocaleString()}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-gold" onclick="evaluateTakeAI('${t.id}')">✨ AI Correct</button>
+            <button class="btn btn-outline" onclick="toggleTakeLock('${t.id}')">${t.lockedIn ? 'Locked In' : 'Lock In'}</button>
+            <button class="btn btn-outline" onclick="deleteTake('${t.id}')">🗑️</button>
+          </div>
+        </div>
+        ${url ? `<audio controls src="${url}" style="width:100%;margin-top:10px;"></audio>` : ''}
+        ${t.aiFeedback ? `<div class="feedback-box"><strong>AI Moalem Feedback:</strong>\n${esc(t.aiFeedback)}</div>` : ''}
+      </div>
+    `);
+  }
+  el.innerHTML = `<h2 style="margin:0 0 12px;color:var(--burgundy);font-family:Georgia,serif;">Saved Recordings (${state.takes.length})</h2>` + cards.join('');
+}
+
+function renderChat() {
+  const el = document.getElementById('tab-chat');
+  const ctx = state.chatHymn;
+  const folderCtx = state.chatFolder;
+  const subtitle = ctx
+    ? ('Focused on: ' + esc(ctx.title) + ' (' + esc(moalemName(ctx.moalemId)) + ')')
+    : (folderCtx ? ('Focused on: ' + esc(moalemName(folderCtx.moalemId)) + (folderCtx.sectionPath ? ' • ' + esc(folderCtx.sectionPath) : '')) : 'Ask about any Coptic hymn, pronunciation, or hazza');
+  el.innerHTML = `
+    <div class="crumb">
+      <button onclick="switchTab('library')">← Back to Folder</button>
+    </div>
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:8px;">
+        <div>
+          <h2 style="margin:0;color:var(--burgundy);font-family:Georgia,serif;">AI Hymn Tutor</h2>
+          <div class="muted">${subtitle}</div>
+        </div>
+        ${ctx ? `<button class="btn btn-outline" onclick="clearChatHymn()">Clear Hymn</button>` : ''}
+      </div>
+      <div class="chat-box" id="chatScroll">
+        ${state.chatMessages.map(m => `<div class="bubble ${m.role}">${esc(m.content)}</div>`).join('')}
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;">
+        <button class="btn btn-outline" onclick="sendChat('How do I pronounce the Bohairic Coptic words here?')">Pronunciation</button>
+        <button class="btn btn-outline" onclick="sendChat('Break down the tricky hazza step by step.')">Break down hazza</button>
+        <button class="btn btn-outline" onclick="sendChat('When is this hymn chanted in the church?')">Liturgical context</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <input id="chatInput" style="margin:0;" placeholder="Ask if you are confused about a part in the hymn..." onkeydown="if(event.key==='Enter')sendChat()" />
+        <button class="btn btn-primary" onclick="sendChat()">Send</button>
+      </div>
+    </div>
+  `;
+  const sc = document.getElementById('chatScroll');
+  if (sc) sc.scrollTop = sc.scrollHeight;
+}
+
+function renderAccount() {
+  const el = document.getElementById('tab-account');
+  if (state.session) {
+    el.innerHTML = `
+      <div class="card">
+        <h2 style="margin:0 0 10px;color:var(--burgundy);font-family:Georgia,serif;">Your Account</h2>
+        <p><strong>Name:</strong> ${esc(state.session.name)}<br/><strong>Email:</strong> ${esc(state.session.email)}${state.session.copticRank ? `<br/><strong>Coptic Rank:</strong> ${esc(state.session.copticRank)}` : ''}</p>
+        ${state.session.welcomeEmailSent ? `<p style="color:var(--green);font-weight:600;">✉️ Automated welcome email sent to ${esc(state.session.email)}</p>` : ''}
+        ${state.authMsg ? `<p style="color:var(--burgundy);font-weight:600;">${esc(state.authMsg)}</p>` : ''}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="syncAccount()">☁️ Sync Progress</button>
+          <button class="btn btn-outline" onclick="signOut()">Sign Out</button>
+          <button class="btn btn-danger" onclick="deleteAccount()">Delete Account</button>
+        </div>
+      </div>
+    `;
+  } else {
+    el.innerHTML = `
+      <div class="card">
+        <h2 style="margin:0 0 12px;color:var(--burgundy);font-family:Georgia,serif;">Account</h2>
+        <div class="segmented">
+          <button class="${state.authMode === 'signup' ? 'active' : ''}" onclick="setAuthMode('signup')">Create Account</button>
+          <button class="${state.authMode === 'signin' ? 'active' : ''}" onclick="setAuthMode('signin')">Sign In</button>
+        </div>
+        ${state.authMode === 'signup' ? `<input id="authName" placeholder="Full Name" />` : ''}
+        <input id="authEmail" type="email" placeholder="Email Address" />
+        <input id="authPassword" type="password" placeholder="Password (6+ characters)" />
+        ${state.authMode === 'signup' ? `
+          <select id="authRank" aria-label="Please Select your Coptic Rank">
+            <option value="">Please Select your Coptic Rank</option>
+            <option value="Chanter (Psaltos)">Chanter (Psaltos)</option>
+            <option value="Reader">Reader</option>
+            <option value="Subdeacon">Subdeacon</option>
+            <option value="Full Deacon">Full Deacon</option>
+            <option value="Arch-Deacon">Arch-Deacon</option>
+          </select>
+        ` : ''}
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="submitAuth()">
+          ${state.authMode === 'signup' ? 'Create Account' : 'Sign In'}
+        </button>
+        ${state.authMsg ? `<p style="color:var(--burgundy);margin-top:10px;font-weight:600;">${esc(state.authMsg)}</p>` : ''}
+      </div>
+    `;
+  }
+}
+
+function render() {
+  renderHeader();
+  if (state.tab === 'library') renderLibrary();
+  else if (state.tab === 'takes') renderTakes();
+  else if (state.tab === 'chat') renderChat();
+  else if (state.tab === 'account') renderAccount();
+}
+
+window.selectCollection = id => { state.selectedCollection = id; state.selectedMoalem = null; state.sectionTrail = []; state.selectedHymnId = null; renderLibrary(); };
+window.goCollection = () => { state.selectedMoalem = null; state.sectionTrail = []; state.selectedHymnId = null; renderLibrary(); };
+window.selectMoalem = id => { state.selectedMoalem = id; state.sectionTrail = []; state.selectedHymnId = null; renderLibrary(); };
+window.goRoot = () => { state.selectedCollection = null; state.selectedMoalem = null; state.sectionTrail = []; state.selectedHymnId = null; renderLibrary(); };
+window.goTrail = idx => { state.sectionTrail = idx < 0 ? [] : state.sectionTrail.slice(0, idx + 1); state.selectedHymnId = null; renderLibrary(); };
+window.openSection = id => { state.sectionTrail.push(id); renderLibrary(); };
+window.openHymn = id => { state.selectedHymnId = id; renderLibrary(); };
+window.closeHymn = () => { state.selectedHymnId = null; renderLibrary(); };
+window.toggleAddHymnForm = () => { document.getElementById('addHymnBox').classList.toggle('hidden'); };
+window.saveNewHymn = sectionPath => {
+  const title = document.getElementById('nhTitle').value.trim();
+  if (!title) return;
+  state.customHymns.push({
+    id: state.selectedMoalem + '::custom-' + Date.now(),
+    moalemId: state.selectedMoalem,
+    sectionPath,
+    title,
+    coptic: document.getElementById('nhCoptic').value.trim(),
+    tune: document.getElementById('nhTune').value.trim() || 'Annual',
+    lyrics: document.getElementById('nhLyrics').value.trim(),
+    notes: document.getElementById('nhNotes').value.trim()
+  });
+  saveState();
+  renderLibrary();
+};
+window.toggleMastered = id => { state.mastered[id] = !state.mastered[id]; saveState(); renderLibrary(); };
+window.setHazzatSource = src => { state.hazzatSource = src; renderLibrary(); };
+window.setSpeed = r => { const a = document.getElementById('refAudioPlayer'); if (a) a.playbackRate = r; };
+window.toggleAudioLoop = () => {
+  const a = document.getElementById('refAudioPlayer');
+  const b = document.getElementById('loopBtn');
+  if (a && b) { a.loop = !a.loop; b.textContent = '🔁 Loop: ' + (a.loop ? 'On' : 'Off'); }
+};
+
+window.uploadRefAudio = async (e, hymnId) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const key = 'audio_' + hymnId + '_' + Date.now();
+  await putBlob(key, file);
+  state.mediaMap[hymnId] = { ...(state.mediaMap[hymnId] || {}), audioKey: key };
+  saveState();
+  renderLibrary();
+};
+
+window.uploadHazzatPDF = async (e, hymnId) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const key = 'pdf_' + state.hazzatSource + '_' + hymnId + '_' + Date.now();
+  await putBlob(key, file);
+  const prop = state.hazzatSource === 'hazzatCom' ? 'hazzatComKey' : 'bolaMounirKey';
+  state.mediaMap[hymnId] = { ...(state.mediaMap[hymnId] || {}), [prop]: key };
+  saveState();
+  renderLibrary();
+};
+
+window.toggleRecording = async hymnId => {
+  if (state.recording && state.recorder) {
+    state.recorder.stop();
+    state.recording = false;
+    clearInterval(state.recTimer);
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mime = MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : 'audio/webm';
+    const rec = new MediaRecorder(stream, { mimeType: mime });
+    state.recChunks = [];
+    rec.ondataavailable = ev => { if (ev.data.size > 0) state.recChunks.push(ev.data); };
+    rec.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(state.recChunks, { type: mime });
+      const takeId = 'take_' + Date.now();
+      const blobKey = 'blob_' + takeId;
+      await putBlob(blobKey, blob);
+      const hymn = findHymnById(hymnId);
+      state.takes.unshift({
+        id: takeId,
+        hymnId,
+        hymnTitle: hymn.title,
+        moalemName: moalemName(hymn.moalemId),
+        sectionPath: hymn.sectionPath,
+        blobKey,
+        mimeType: mime,
+        createdAt: new Date().toISOString(),
+        aiFeedback: null,
+        lockedIn: false
+      });
+      state.latestTakeId = takeId;
+      saveState();
+      renderLibrary();
+    };
+    rec.start();
+    state.recorder = rec;
+    state.recording = true;
+    state.recStart = Date.now();
+    renderLibrary();
+    state.recTimer = setInterval(() => {
+      const s = document.getElementById('recStatus');
+      if (s) s.textContent = 'Recording... ' + Math.floor((Date.now() - state.recStart) / 1000) + 's';
+    }, 500);
+  } catch (err) {
+    alert('Microphone permission is required to record: ' + err.message);
+  }
+};
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onloadend = () => resolve(String(r.result).split(',')[1] || '');
+    r.onerror = reject;
+    r.readAsDataURL(blob);
+  });
+}
+
+window.evaluateTakeAI = async takeId => {
+  const take = state.takes.find(t => t.id === takeId);
+  if (!take) return;
+  const blob = await getBlob(take.blobKey);
+  if (!blob) return alert('Recording audio not found locally.');
+  const hymn = findHymnById(take.hymnId);
+  const btn = document.getElementById('evalBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Analyzing...'; }
+  try {
+    const base64 = await blobToBase64(blob);
+    const res = await fetch('/api/hymn-ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'evaluate_audio',
+        hymnTitle: take.hymnTitle,
+        moalem: take.moalemName,
+        sectionPath: take.sectionPath,
+        lyrics: hymn ? hymn.lyrics : '',
+        hazzatNotes: hymn ? hymn.notes : '',
+        mimeType: take.mimeType || 'audio/webm',
+        audioBase64: base64
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.feedback) throw new Error(data.error || 'AI evaluation failed.');
+    take.aiFeedback = data.feedback;
+    saveState();
+    render();
+  } catch (err) {
+    alert('AI Feedback error: ' + err.message);
+    if (btn) { btn.disabled = false; btn.textContent = '✨ AI Correct Recording'; }
+  }
+};
+
+window.toggleTakeLock = id => {
+  const t = state.takes.find(x => x.id === id);
+  if (t) { t.lockedIn = !t.lockedIn; saveState(); renderTakes(); }
+};
+window.deleteTake = async id => {
+  const idx = state.takes.findIndex(x => x.id === id);
+  if (idx >= 0) {
+    await delBlob(state.takes[idx].blobKey);
+    state.takes.splice(idx, 1);
+    saveState();
+    renderTakes();
+  }
+};
+
+window.askAIAboutHymn = hymnId => {
+  state.chatHymn = findHymnById(hymnId);
+  state.chatFolder = null;
+  switchTab('chat');
+};
+window.openFolderAI = (moalemId, sectionPath) => {
+  state.chatHymn = null;
+  state.chatFolder = { moalemId, sectionPath };
+  switchTab('chat');
+};
+window.clearChatHymn = () => { state.chatHymn = null; renderChat(); };
+window.sendChat = async preset => {
+  const input = document.getElementById('chatInput');
+  const q = (preset || (input ? input.value : '')).trim();
+  if (!q) return;
+  if (input) input.value = '';
+  state.chatMessages.push({ role: 'user', content: q });
+  renderChat();
+  try {
+    const res = await fetch('/api/hymn-ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'chat',
+        question: q,
+        hymnTitle: state.chatHymn ? state.chatHymn.title : 'General Coptic Hymns',
+        moalem: state.chatHymn ? moalemName(state.chatHymn.moalemId) : (state.chatFolder ? moalemName(state.chatFolder.moalemId) : ''),
+        sectionPath: state.chatHymn ? state.chatHymn.sectionPath : (state.chatFolder ? state.chatFolder.sectionPath : ''),
+        lyrics: state.chatHymn ? state.chatHymn.lyrics : '',
+        hazzatNotes: state.chatHymn ? state.chatHymn.notes : '',
+        history: state.chatMessages.slice(-8, -1)
+      })
+    });
+    const data = await res.json();
+    state.chatMessages.push({ role: 'assistant', content: data.reply || data.error || 'Could not reach AI Tutor.' });
+  } catch (err) {
+    state.chatMessages.push({ role: 'assistant', content: 'Connection error: ' + err.message });
+  }
+  renderChat();
+};
+
+window.setAuthMode = m => { state.authMode = m; state.authMsg = ''; renderAccount(); };
+window.submitAuth = async () => {
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const nameEl = document.getElementById('authName');
+  const name = nameEl ? nameEl.value.trim() : '';
+  const rankEl = document.getElementById('authRank');
+  const copticRank = rankEl ? rankEl.value : '';
+  state.authMsg = 'Submitting...';
+  renderAccount();
+  try {
+    const res = await fetch('/api/account', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: state.authMode, name, email, password, copticRank })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || 'Authentication failed.');
+    state.session = { email: data.email, name: data.name, copticRank: copticRank || data.copticRank || '', token: data.token, welcomeEmailSent: !!data.welcomeEmailSent };
+    state.authMsg = state.authMode === 'signup'
+      ? (data.welcomeEmailSent ? 'Account created and welcome email sent!' : 'Account created! (Configure RESEND_API_KEY in Vercel to send automated welcome emails.)')
+      : 'Welcome back!';
+    saveState();
+  } catch (err) {
+    state.authMsg = err.message;
+  }
+  render();
+};
+window.syncAccount = async () => {
+  if (!state.session) return;
+  try {
+    const res = await fetch('/api/account', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'sync_push',
+        email: state.session.email,
+        token: state.session.token,
+        data: { masteredIds: JSON.stringify(Object.keys(state.mastered).filter(k => state.mastered[k])) }
+      })
+    });
+    const data = await res.json();
+    state.authMsg = data.ok ? 'Progress synced to cloud!' : (data.error || 'Sync failed.');
+  } catch (err) { state.authMsg = err.message; }
+  renderAccount();
+};
+window.signOut = () => { state.session = null; state.authMsg = 'Signed out.'; saveState(); render(); };
+window.deleteAccount = async () => {
+  if (!state.session || !confirm('Delete your account permanently?')) return;
+  try {
+    await fetch('/api/account', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'delete_account', email: state.session.email, token: state.session.token })
+    });
+  } catch (_) {}
+  state.session = null;
+  state.authMsg = 'Account deleted.';
+  saveState();
+  render();
+};
+
+render();
+</script>
+</body>
+</html>
